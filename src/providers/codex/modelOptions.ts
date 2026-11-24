@@ -1,6 +1,6 @@
 import { getRuntimeEnvironmentVariables } from '../../core/providers/providerEnvironment';
 import type { ProviderUIOption } from '../../core/providers/types';
-import { getCodexModelsInPickerOrder, getDefaultCodexModel } from './models';
+import { getDefaultCodexModel } from './models';
 import { getCodexProviderSettings } from './settings';
 import {
   DEFAULT_CODEX_MODEL_SET,
@@ -25,9 +25,8 @@ function getConfiguredEnvModel(settings: Record<string, unknown>): string | null
 export function getConfiguredEnvCustomModel(settings: Record<string, unknown>): string | null {
   const modelId = getConfiguredEnvModel(settings);
   const discoveredModels = getCodexProviderSettings(settings).discoveredModels;
-  const isKnownModel = discoveredModels.length > 0
-    ? discoveredModels.some(model => model.model === modelId)
-    : DEFAULT_CODEX_MODEL_SET.has(modelId ?? '');
+  const isKnownModel = DEFAULT_CODEX_MODEL_SET.has(modelId ?? '')
+    || discoveredModels.some(model => model.model === modelId);
   return modelId && !isKnownModel ? modelId : null;
 }
 
@@ -50,13 +49,17 @@ export function parseConfiguredCustomModelIds(value: string): string[] {
 
 export function getCodexModelOptions(settings: Record<string, unknown>): ProviderUIOption[] {
   const codexSettings = getCodexProviderSettings(settings);
-  const models: ProviderUIOption[] = codexSettings.discoveredModels.length > 0
-    ? getCodexModelsInPickerOrder(codexSettings.discoveredModels).map(model => ({
-      value: model.model,
-      label: model.displayName,
-      description: model.description,
-    }))
-    : [...DEFAULT_CODEX_MODELS];
+  const discovered = new Map(codexSettings.discoveredModels
+    .filter(model => /^gpt-6\.[12]-/.test(model.model))
+    .map(model => [model.model, model]));
+  const models: ProviderUIOption[] = DEFAULT_CODEX_MODELS.map(option => {
+    const native = discovered.get(option.value);
+    discovered.delete(option.value);
+    return native ? { value: native.model, label: formatCodexModelLabel(native.model), description: native.description } : option;
+  });
+  for (const model of discovered.values()) models.push({
+    value: model.model, label: formatCodexModelLabel(model.model), description: model.description,
+  });
   const seenValues = new Set(models.map(model => model.value));
 
   const envModel = getConfiguredEnvCustomModel(settings);
@@ -91,7 +94,7 @@ export function resolveCodexModelSelection(
     return currentModel;
   }
 
-  return getDefaultCodexModel(getCodexProviderSettings(settings).discoveredModels)?.model
+  return getDefaultCodexModel(getCodexProviderSettings(settings).discoveredModels.filter(model => /^gpt-6\.[12]-/.test(model.model)))?.model
     ?? modelOptions[0]?.value
     ?? DEFAULT_CODEX_PRIMARY_MODEL;
 }

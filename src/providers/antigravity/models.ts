@@ -68,3 +68,25 @@ export function decodeAntigravityModelId(model: string): string | null {
 export function isAntigravityModelSelectionId(model: string): boolean {
   return model === ANTIGRAVITY_SYNTHETIC_MODEL_ID || model.startsWith(ANTIGRAVITY_MODEL_PREFIX);
 }
+
+/** Model family and supported effort variants, matching the CLI catalog. */
+export function getAntigravityModelFamily(rawId: string): string {
+  return normalizeAntigravityRawModelId(rawId).replace(/-(?:low|medium|high|xhigh|max)$/, '');
+}
+
+export function getAntigravityEfforts(rawId: string): string[] {
+  const family = getAntigravityModelFamily(rawId);
+  if (/^gemini-4-(?:neon|hydrogen)$/.test(family)) return ['low', 'medium', 'high', 'xhigh'];
+  if (/^(?:gemini-(?:4-(?:carbon|argon)|3\.8-flash)|claude-(?:opus|sonnet)-5-5)$/.test(family)) return ['low', 'medium', 'high'];
+  return [];
+}
+
+export function resolveAntigravityEffortModel(rawId: string, effort: unknown): string {
+  const options = getAntigravityEfforts(rawId);
+  if (!options.length) return rawId;
+  const storedEffort = /-(low|medium|high|xhigh|max)$/.exec(rawId)?.[1];
+  const selected = typeof effort === 'string' && options.includes(effort)
+    ? effort
+    : storedEffort && options.includes(storedEffort) ? storedEffort : 'high';
+  return `${getAntigravityModelFamily(rawId)}-${selected}`;
+}

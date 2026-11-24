@@ -3,7 +3,7 @@ import type { ProviderUIOption } from '../../../core/providers/types';
 export type CodexModel = string;
 
 export const CODEX_SPARK_MODEL: CodexModel = 'gpt-5.3-codex-spark';
-export const DEFAULT_CODEX_MINI_MODEL: CodexModel = 'gpt-6-luna';
+export const DEFAULT_CODEX_MINI_MODEL: CodexModel = 'gpt-6.1-terra';
 export const DEFAULT_CODEX_PRIMARY_MODEL: CodexModel = 'gpt-6.2-sol';
 export const FAST_TIER_CODEX_MODEL = DEFAULT_CODEX_PRIMARY_MODEL;
 
@@ -39,10 +39,10 @@ export const FAST_TIER_CODEX_MODEL_LABEL = formatCodexModelLabel(FAST_TIER_CODEX
 export const FAST_TIER_CODEX_DESCRIPTION = `Enable ${FAST_TIER_CODEX_MODEL_LABEL} fast mode for this conversation. Faster responses use more credits.`;
 
 export const DEFAULT_CODEX_MODELS: ProviderUIOption[] = [
-  createCodexModelOption(DEFAULT_CODEX_MINI_MODEL, 'Fast'),
   createCodexModelOption(DEFAULT_CODEX_PRIMARY_MODEL, 'Latest'),
   createCodexModelOption('gpt-6.2-astra', 'Advanced reasoning'),
-  createCodexModelOption('gpt-6.1-terra', 'Efficient reasoning'),
+  createCodexModelOption('gpt-6.1-sol', 'Balanced'),
+  createCodexModelOption(DEFAULT_CODEX_MINI_MODEL, 'Efficient reasoning'),
 ];
 
 export const DEFAULT_CODEX_MODEL_SET = new Set(DEFAULT_CODEX_MODELS.map(model => model.value));

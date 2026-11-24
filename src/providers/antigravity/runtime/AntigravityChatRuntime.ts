@@ -44,7 +44,7 @@ import {
 } from '../../acp';
 import { ANTIGRAVITY_PROVIDER_CAPABILITIES } from '../capabilities';
 import type { AntigravityCommandCatalog } from '../commands/AntigravityCommandCatalog';
-import { decodeAntigravityModelId, encodeAntigravityModelId, isAntigravityModelSelectionId } from '../models';
+import { decodeAntigravityModelId, encodeAntigravityModelId, isAntigravityModelSelectionId, resolveAntigravityEffortModel } from '../models';
 import { antigravityApprovalModeToAcpModeId, antigravityApprovalModeToPermissionMode } from '../modes';
 import { getAntigravityProviderSettings, normalizeAntigravityDiscoveredModels, updateAntigravityProviderSettings } from '../settings';
 import { type AntigravityProviderState,getAntigravityState } from '../types';
@@ -292,7 +292,8 @@ export class AntigravityChatRuntime implements ChatRuntime {
       ? this.plugin.settings.model
       : '';
     if (!selectedModel || !isAntigravityModelSelectionId(selectedModel)) return null;
-    return decodeAntigravityModelId(selectedModel);
+    const raw = decodeAntigravityModelId(selectedModel);
+    return raw ? resolveAntigravityEffortModel(raw, this.plugin.settings.effortLevel) : null;
   }
 
   private getActiveDisplayModel(queryOptions?: ChatRuntimeQueryOptions): string | undefined {

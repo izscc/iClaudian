@@ -12,5 +12,5 @@ export const ANTIGRAVITY_PROVIDER_CAPABILITIES: Readonly<ProviderCapabilities> =
   supportsInstructionMode: true,
   supportsMcpTools: true,
   supportsTurnSteer: false,
-  reasoningControl: 'none',
+  reasoningControl: 'effort',
 });

@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import type { AuxQueryConfig, AuxQueryRunner } from '../../../core/auxiliary/AuxQueryRunner';
 import type ClaudianPlugin from '../../../main';
 import { getVaultPath } from '../../../utils/path';
-import { ANTIGRAVITY_SYNTHETIC_MODEL_ID, decodeAntigravityModelId } from '../models';
+import { ANTIGRAVITY_SYNTHETIC_MODEL_ID, decodeAntigravityModelId, resolveAntigravityEffortModel } from '../models';
 import { getAntigravityProviderSettings } from '../settings';
 import { buildAntigravityPrintArgs } from './AntigravityCliInvocation';
 import { buildAntigravityRuntimeEnv } from './AntigravityRuntimeEnvironment';
@@ -24,7 +24,7 @@ export class AntigravityAuxQueryRunner implements AuxQueryRunner {
     const args = buildAntigravityPrintArgs({
       approvalMode: antigravitySettings.selectedApprovalMode,
       continueConversation: false,
-      model: model || null,
+      model: model ? resolveAntigravityEffortModel(model, this.plugin.settings.effortLevel) : null,
       outputFormat: 'text',
       prompt,
     });

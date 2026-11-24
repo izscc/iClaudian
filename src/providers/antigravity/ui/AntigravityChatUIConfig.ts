@@ -4,7 +4,7 @@ import type {
   ProviderPermissionModeToggleConfig,
   ProviderUIOption,
 } from '../../../core/providers/types';
-import { ANTIGRAVITY_FALLBACK_MODELS, ANTIGRAVITY_MODEL_PREFIX, ANTIGRAVITY_SYNTHETIC_MODEL_ID, decodeAntigravityModelId, encodeAntigravityModelId, isAntigravityModelSelectionId } from '../models';
+import { ANTIGRAVITY_FALLBACK_MODELS, ANTIGRAVITY_MODEL_PREFIX, ANTIGRAVITY_SYNTHETIC_MODEL_ID, decodeAntigravityModelId, encodeAntigravityModelId, getAntigravityEfforts,getAntigravityModelFamily, isAntigravityModelSelectionId } from '../models';
 import { antigravityApprovalModeToPermissionMode, permissionModeToAntigravityApprovalMode } from '../modes';
 import { getAntigravityProviderSettings, updateAntigravityProviderSettings } from '../settings';
 
@@ -58,18 +58,32 @@ export const antigravityChatUIConfig: ProviderChatUIConfig = {
         ...(model?.description ? { description: model.description } : {}),
       }];
     });
-    if (antigravitySettings.visibleModels.length > 0) return options.length > 0 ? options : FALLBACK_MODELS;
-    const fallbackValues = new Set(FALLBACK_MODELS.map(model => model.value));
-    const discoveredExtras = options.filter(model => !fallbackValues.has(model.value) && !HIDDEN_DEFAULT_MODEL_VALUES.has(model.value));
-    return [...FALLBACK_MODELS, ...discoveredExtras];
+    const candidates = antigravitySettings.visibleModels.length > 0
+      ? options : [...FALLBACK_MODELS, ...options.filter(model => !HIDDEN_DEFAULT_MODEL_VALUES.has(model.value))];
+    const families = new Map<string, ProviderUIOption>();
+    for (const option of candidates) {
+      const raw = decodeAntigravityModelId(option.value) ?? '';
+      const family = getAntigravityEfforts(raw).length ? getAntigravityModelFamily(raw) : raw;
+      const value = encodeAntigravityModelId(family);
+      if (!families.has(value)) families.set(value, {
+        ...option,
+        value,
+        label: option.label.replace(/\s*\((?:Low|Medium|High|XHigh|Max)\)$/i, ''),
+      });
+    }
+    return [...families.values()];
   },
 
   ownsModel(model: string): boolean { return isAntigravityModelSelectionId(model); },
-  isAdaptiveReasoningModel(): boolean { return false; },
-  getReasoningOptions(): ProviderUIOption[] {
-    return [];
+  isAdaptiveReasoningModel(): boolean { return true; },
+  getReasoningOptions(model: string): ProviderUIOption[] {
+    return getAntigravityEfforts(decodeAntigravityModelId(model) ?? '').map(value => ({
+      value, label: value === 'xhigh' ? 'XHigh' : value.charAt(0).toUpperCase() + value.slice(1),
+    }));
   },
-  getDefaultReasoningValue(): string { return ''; },
+  getDefaultReasoningValue(model: string): string {
+    return /-(low|medium|high|xhigh|max)$/.exec(model)?.[1] ?? 'high';
+  },
   getContextWindowSize(model: string, customLimits?: Record<string, number>): number {
     return customLimits?.[model] ?? DEFAULT_CONTEXT_WINDOW;
   },
@@ -77,9 +91,16 @@ export const antigravityChatUIConfig: ProviderChatUIConfig = {
   applyModelDefaults(model: string, settings: unknown): void {
     if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return;
     const settingsBag = settings as Record<string, unknown>;
-    if (isAntigravityModelSelectionId(model)) settingsBag.model = model;
+    if (isAntigravityModelSelectionId(model)) {
+      settingsBag.model = this.normalizeModelVariant(model, settingsBag);
+      const efforts = getAntigravityEfforts(decodeAntigravityModelId(model) ?? '');
+      if (!efforts.includes(String(settingsBag.effortLevel))) settingsBag.effortLevel = this.getDefaultReasoningValue(model, settingsBag);
+    }
   },
-  normalizeModelVariant(model: string): string { return model; },
+  normalizeModelVariant(model: string): string {
+    const raw = decodeAntigravityModelId(model);
+    return raw && getAntigravityEfforts(raw).length ? encodeAntigravityModelId(getAntigravityModelFamily(raw)) : model;
+  },
   getCustomModelIds(): Set<string> { return new Set(); },
   getPermissionModeToggle(): ProviderPermissionModeToggleConfig { return ANTIGRAVITY_PERMISSION_MODE_TOGGLE; },
   resolvePermissionMode(settings: Record<string, unknown>): string | null {

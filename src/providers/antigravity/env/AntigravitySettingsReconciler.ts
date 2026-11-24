@@ -2,7 +2,7 @@ import { getRuntimeEnvironmentText } from '../../../core/providers/providerEnvir
 import type { ProviderSettingsReconciler } from '../../../core/providers/types';
 import type { Conversation } from '../../../core/types';
 import { parseEnvironmentVariables } from '../../../utils/env';
-import { decodeAntigravityModelId, encodeAntigravityModelId, isAntigravityModelSelectionId } from '../models';
+import { decodeAntigravityModelId, encodeAntigravityModelId, getAntigravityEfforts,getAntigravityModelFamily, isAntigravityModelSelectionId } from '../models';
 import { getAntigravityProviderSettings, updateAntigravityProviderSettings } from '../settings';
 
 const ANTIGRAVITY_ENV_HASH_KEYS = ['ANTIGRAVITY_API_KEY', 'GOOGLE_API_KEY', 'GOOGLE_CLOUD_PROJECT', 'GOOGLE_CLOUD_LOCATION', 'GOOGLE_GENAI_USE_VERTEXAI'];
@@ -38,7 +38,12 @@ export const antigravitySettingsReconciler: ProviderSettingsReconciler = {
 function normalizeProjectedModel(settings: Record<string, unknown>, providerId: string): boolean {
   let changed = false;
   if (typeof settings.model === 'string' && isAntigravityModelSelectionId(settings.model)) {
-    const normalized = normalizeProjectedModelValue(settings.model);
+    const raw = decodeAntigravityModelId(settings.model);
+    const effort = /-(low|medium|high|xhigh|max)$/.exec(raw ?? '')?.[1];
+    const normalized = raw && getAntigravityEfforts(raw).length
+      ? encodeAntigravityModelId(getAntigravityModelFamily(raw))
+      : normalizeProjectedModelValue(settings.model);
+    if (effort && normalized !== settings.model) settings.effortLevel = effort;
     if (normalized !== settings.model) {
       settings.model = normalized;
       changed = true;
@@ -68,5 +73,5 @@ function normalizeProjectedModel(settings: Record<string, unknown>, providerId: 
 
 function normalizeProjectedModelValue(value: string): string {
   const raw = decodeAntigravityModelId(value);
-  return raw ? encodeAntigravityModelId(raw) : value;
+  return raw ? encodeAntigravityModelId(getAntigravityEfforts(raw).length ? getAntigravityModelFamily(raw) : raw) : value;
 }

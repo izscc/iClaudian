@@ -279,3 +279,10 @@ gemini-3.8-flash
 - 模型是否可用仍取决于 CLI 版本、账号权限、订阅和渠道配置。旧配置可在提供方设置中调整模型列表。
 
 核对来源：[Claude 模型文档](https://platform.claude.com/docs/en/models/overview)、[Copilot CLI 型号](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#supported-models)、[Gemini 4 官方型号](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4)、本机 `agy models` 和 Codex 原生目录。参考上游 [Claudian 模型层](https://github.com/YishenTu/claudian/tree/main/src/providers)，只融合模型别名及 Fable 识别，不扩展无关功能。
+
+### 独立 Effort 与模型预设（2026-11-24）
+
+- Antigravity 模型列表按家族合并，不再将 High/Medium 等作为重复模型列出；输入栏使用共享 Effort 按钮选择等级。Neon/Hydrogen 支持 Low、Medium、High、XHigh；Carbon/Argon/Flash 和 Claude 5.5 支持 Low、Medium、High。发送时转换为 CLI 实际支持的 effort 后缀 ID，辅助查询同样适用。
+- 原已选中的带后缀模型会保留其等级并迁移为家族选择。自定义、不认识的模型 ID 保持透传。
+- Codex 默认只显示 GPT-6.2 Sol/Astra、GPT-6.1 Sol/Terra；旧模型发现缓存不再覆盖新预设。明确填写的自定义模型和环境变量仍按用户配置保留。
+- 当前 Antigravity 1.5.16 无 Codex 式 Fast 服务档位：旧 `/fast` 已移除，不能用降低 Effort 或更改权限来冒充加速模式，所以暂不展示闪电按钮。

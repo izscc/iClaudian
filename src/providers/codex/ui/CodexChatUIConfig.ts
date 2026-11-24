@@ -10,7 +10,6 @@ import { getCodexModelOptions } from '../modelOptions';
 import {
   findCodexModel,
   getCodexFastServiceTier,
-  getDefaultCodexModel,
 } from '../models';
 import { applyCodexModelDefaults, getCodexProviderSettings } from '../settings';
 import {
@@ -105,7 +104,7 @@ export const codexChatUIConfig: ProviderChatUIConfig = {
       return model;
     }
 
-    return getDefaultCodexModel(getCodexProviderSettings(settings).discoveredModels)?.model
+    return getCodexModelOptions(settings)[0]?.value
       ?? DEFAULT_CODEX_PRIMARY_MODEL;
   },
 
