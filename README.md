@@ -18,7 +18,7 @@
 - **命令与 Skills**：输入 `/` 或 `$` 调用 Vault 级、用户级命令与 Skills。
 - **`@mention` 上下文**：可提及 Vault 文件、外部文件、子代理、MCP 服务器等上下文。
 - **MCP 工具**：支持 Model Context Protocol。Claude 可在插件内管理 Vault MCP；Codex、Gemini、Copilot、OpenCode、Freebuff 使用各自 CLI 的 MCP/工具配置。
-- **模型与推理配置**：提供方设置页可配置模型列表、上下文窗口、推理强度或权限模式。Claude Opus 4.8（含 `opus[1m]`）默认推理强度为 `xhigh`，思考过程以摘要（`summarized`）形式实时显示。
+- **模型与推理配置**：提供方设置页可配置模型列表、上下文窗口、推理强度或权限模式。Claude Opus（含 `opus[1m]`）默认推理强度为 `xhigh`，思考过程以摘要（`summarized`）形式实时显示。
 - **流式数学渲染**：可选「流式期间延迟数学公式渲染」设置，避免 LaTeX 在 token 边界处闪烁，待整段输出完成后再统一渲染。
 - **本地优先存储**：会话元数据、提供方配置、命令、Skills 均保存在本地 Vault 或 CLI 原生目录中。
 
@@ -66,10 +66,15 @@ gpt-4.1
 Antigravity CLI 1.1.5 及以上版本提供稳定的 `--model` 参数和 `models` 子命令；iClaudian 会把选择的模型 ID 直接传给 `agy -p`，不再修改全局的 `~/.gemini/antigravity-cli/settings.json`。当前预置模型 ID 为：
 
 ```text
+gemini-4-neon-high
+gemini-4-neon-xhigh
+gemini-4-carbon-high
+gemini-4-argon-medium
+gemini-4-hydrogen-high
 gemini-3.8-flash-medium
 gemini-3.8-flash-high
-gemini-3.1-pro-high
-claude-opus-4-6-thinking
+claude-opus-5-5-high
+claude-sonnet-5-5-high
 ```
 
 旧配置中的 `gemini-3.7-flash` 系列会自动迁移到对应 effort 的 `gemini-3.8-flash`；未指定 effort 的 Flash 模型默认归一化为对应的 medium 版本。
@@ -228,27 +233,19 @@ npm run test:coverage
 ## 目录结构
 
 ```text
-src/
-├── main.ts                      # 插件入口
-├── app/                         # 默认设置与插件级存储
-├── core/                        # 提供方无关的 runtime、registry、类型契约
-├── providers/
-│   ├── claude/                  # Claude SDK 适配、历史、MCP、插件、设置页
-│   ├── codex/                   # Codex app-server、JSON-RPC、JSONL 历史、Skills、子代理
-│   ├── opencode/                # OpenCode 适配、模型发现、模式管理
-│   ├── gemini/                  # Gemini ACP 适配
-│   ├── copilot/                 # GitHub Copilot CLI ACP 适配
-│   ├── antigravity/             # Antigravity CLI print/continue 适配
-│   ├── freebuff/                # Freebuff CLI 适配
-│   └── acp/                     # ACP 共享客户端、传输、事件归一化
-├── features/
-│   ├── chat/                    # 侧边栏聊天、多标签、渲染器
-│   ├── inline-edit/             # 行内编辑 Modal 与服务
-│   └── settings/                # 设置页框架与通用设置区块
-├── shared/                      # 通用 UI 组件
-├── i18n/                        # 多语言翻译
-├── utils/                       # 路径、环境变量、Markdown、图片、会话等工具
-└── style/                       # 模块化 CSS
+claude-sonnet-5.5
+claude-opus-5.5
+claude-haiku-5.5
+gpt-6.2-sol
+gpt-6.2-astra
+gpt-6.1-sol
+gpt-6.1-terra
+gpt-6-astra
+gpt-6-luna
+gpt-5.4
+gpt-5.3-codex
+gemini-4-hydrogen
+gemini-3.8-flash
 ```
 
 ## 路线图
@@ -272,3 +269,13 @@ src/
 - [OpenAI](https://openai.com) 与 Codex
 - [OpenCode](https://opencode.ai/)
 - [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/copilot-cli)
+
+### 模型目录同步（2026-11-24）
+
+- Claude 使用 `haiku`、`sonnet`、`opus` 原生别名跟随 CLI 最新版本，新增 `fable`（Fable 5.2，费用高于 Opus）；支持对应版本 ID 的名称、思考与上下文识别。
+- Codex 优先使用 app-server 实时发现的目录；离线预置更新为 GPT-6.2 Sol/Astra、GPT-6.1 Terra 和 GPT-6 Luna。保留用户显式选择与自定义渠道，不强制迁移历史模型。
+- Gemini CLI 离线预置新增 `gemini-4-neon`、`gemini-4-carbon`；Antigravity 使用独立的 effort 后缀 ID，不能与 Gemini CLI 的 ID 混用。
+- Antigravity 1.5.16 仍支持现有 print/stream-json 调用，本轮不切换 ACP 传输或合并上游后台子代理改造。
+- 模型是否可用仍取决于 CLI 版本、账号权限、订阅和渠道配置。旧配置可在提供方设置中调整模型列表。
+
+核对来源：[Claude 模型文档](https://platform.claude.com/docs/en/models/overview)、[Copilot CLI 型号](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference#supported-models)、[Gemini 4 官方型号](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/start/get-started-with-gemini-4)、本机 `agy models` 和 Codex 原生目录。参考上游 [Claudian 模型层](https://github.com/YishenTu/claudian/tree/main/src/providers)，只融合模型别名及 Fable 识别，不扩展无关功能。

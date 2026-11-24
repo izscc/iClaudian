@@ -6,26 +6,15 @@ export const ANTIGRAVITY_MODEL_PREFIX = 'antigravity:';
  * These match the list seen in the agy CLI model switcher.
  */
 export const ANTIGRAVITY_FALLBACK_MODELS = [
-  {
-    rawId: 'gemini-3.8-flash-medium',
-    label: 'Gemini 3.8 Flash (Medium)',
-    description: 'Antigravity Gemini 3.8 Flash - Medium Effort',
-  },
-  {
-    rawId: 'gemini-3.8-flash-high',
-    label: 'Gemini 3.8 Flash (High)',
-    description: 'Antigravity Gemini 3.8 Flash - High Effort',
-  },
-  {
-    rawId: 'gemini-3.1-pro-high',
-    label: 'Gemini 3.1 Pro (High)',
-    description: 'Antigravity Gemini 3.1 Pro - High Effort',
-  },
-  {
-    rawId: 'claude-opus-4-6-thinking',
-    label: 'Claude Opus 4.6 (Thinking)',
-    description: 'Antigravity Claude Opus 4.6 - Thinking Mode',
-  },
+  { rawId: 'gemini-4-neon-high', label: 'Gemini 4 Neon (High)', description: 'Antigravity Gemini 4 Neon (High)' },
+  { rawId: 'gemini-4-neon-xhigh', label: 'Gemini 4 Neon (XHigh)', description: 'Antigravity Gemini 4 Neon (XHigh)' },
+  { rawId: 'gemini-4-carbon-high', label: 'Gemini 4 Carbon (High)', description: 'Antigravity Gemini 4 Carbon (High)' },
+  { rawId: 'gemini-4-argon-medium', label: 'Gemini 4 Argon (Medium)', description: 'Antigravity Gemini 4 Argon (Medium)' },
+  { rawId: 'gemini-4-hydrogen-high', label: 'Gemini 4 Hydrogen (High)', description: 'Antigravity Gemini 4 Hydrogen (High)' },
+  { rawId: 'gemini-3.8-flash-medium', label: 'Gemini 3.8 Flash (Medium)', description: 'Antigravity Gemini 3.8 Flash (Medium)' },
+  { rawId: 'gemini-3.8-flash-high', label: 'Gemini 3.8 Flash (High)', description: 'Antigravity Gemini 3.8 Flash (High)' },
+  { rawId: 'claude-opus-5-5-high', label: 'Claude Opus 5.5 (High)', description: 'Antigravity Claude Opus 5.5 (High)' },
+  { rawId: 'claude-sonnet-5-5-high', label: 'Claude Sonnet 5.5 (High)', description: 'Antigravity Claude Sonnet 5.5 (High)' },
 ] as const;
 
 const ANTIGRAVITY_MODEL_ALIASES = new Map<string, string>([

@@ -145,7 +145,7 @@ export const antigravitySettingsTabRenderer: ProviderSettingsTabRenderer = {
       .setName(tt('settings.antigravity.customVisibleModels.name'))
       .setDesc(tt('settings.antigravity.customVisibleModels.desc'));
     modelText.addTextArea(text => {
-      text.setPlaceholder('gemini-3.8-flash-medium\ngemini-3.8-flash-high\nclaude-opus-4-6-thinking')
+      text.setPlaceholder('gemini-4-neon-high\ngemini-4-carbon-high\nclaude-opus-5-5-high')
         .setValue(visibleModels.join('\n'))
         .onChange(async (value) => {
           const models = value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);

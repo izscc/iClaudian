@@ -7,6 +7,8 @@ const GEMINI_MODEL_ALIASES = new Map<string, string>([
 ]);
 
 export const GEMINI_FALLBACK_MODELS = [
+  { rawId: 'gemini-4-neon', label: 'Gemini 4 Neon', description: 'Low-latency agentic coding' },
+  { rawId: 'gemini-4-carbon', label: 'Gemini 4 Carbon', description: 'Advanced reasoning' },
   {
     rawId: 'gemini-3.1-pro-preview',
     label: 'gemini-3.1-pro-preview',

@@ -3,8 +3,8 @@ import type { ProviderUIOption } from '../../../core/providers/types';
 export type CodexModel = string;
 
 export const CODEX_SPARK_MODEL: CodexModel = 'gpt-5.3-codex-spark';
-export const DEFAULT_CODEX_MINI_MODEL: CodexModel = 'gpt-5.4-mini';
-export const DEFAULT_CODEX_PRIMARY_MODEL: CodexModel = 'gpt-5.5';
+export const DEFAULT_CODEX_MINI_MODEL: CodexModel = 'gpt-6-luna';
+export const DEFAULT_CODEX_PRIMARY_MODEL: CodexModel = 'gpt-6.2-sol';
 export const FAST_TIER_CODEX_MODEL = DEFAULT_CODEX_PRIMARY_MODEL;
 
 function formatCodexModelSuffix(suffix: string): string {
@@ -41,6 +41,8 @@ export const FAST_TIER_CODEX_DESCRIPTION = `Enable ${FAST_TIER_CODEX_MODEL_LABEL
 export const DEFAULT_CODEX_MODELS: ProviderUIOption[] = [
   createCodexModelOption(DEFAULT_CODEX_MINI_MODEL, 'Fast'),
   createCodexModelOption(DEFAULT_CODEX_PRIMARY_MODEL, 'Latest'),
+  createCodexModelOption('gpt-6.2-astra', 'Advanced reasoning'),
+  createCodexModelOption('gpt-6.1-terra', 'Efficient reasoning'),
 ];
 
 export const DEFAULT_CODEX_MODEL_SET = new Set(DEFAULT_CODEX_MODELS.map(model => model.value));

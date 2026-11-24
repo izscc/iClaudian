@@ -11,6 +11,7 @@ export const DEFAULT_CLAUDE_MODELS: { value: ClaudeModel; label: string; descrip
   { value: 'sonnet[1m]', label: 'Sonnet 1M', description: 'Balanced performance (1M context window)' },
   { value: 'opus', label: 'Opus', description: 'Most capable' },
   { value: 'opus[1m]', label: 'Opus 1M', description: 'Most capable (1M context window)' },
+  { value: 'fable', label: 'Fable 5.2', description: 'Advanced reasoning (premium pricing)' },
 ];
 
 export type ThinkingBudget = 'off' | 'low' | 'medium' | 'high' | 'xhigh';
@@ -36,6 +37,7 @@ export const EFFORT_LEVELS: { value: EffortLevel; label: string }[] = [
 
 /** Default effort level per model tier. */
 export const DEFAULT_EFFORT_LEVEL: Record<string, EffortLevel> = {
+  'fable': 'high',
   'haiku': 'high',
   'sonnet': 'high',
   'sonnet[1m]': 'high',
@@ -97,7 +99,7 @@ function resolveCustomContextLimit(
 export function isAdaptiveThinkingModel(model: string): boolean {
   const normalized = normalizeModelId(model);
   if (DEFAULT_MODEL_VALUES.has(normalized)) return true;
-  return /claude-(haiku|sonnet|opus)-/.test(normalized);
+  return /claude-(haiku|sonnet|opus|fable)-/.test(normalized);
 }
 
 export function isDefaultClaudeModel(model: string): boolean {
@@ -110,6 +112,7 @@ export function isDefaultClaudeModel(model: string): boolean {
  */
 export function supportsXHighEffort(model: string): boolean {
   const normalized = normalizeModelId(model);
+  if (normalized === 'fable' || normalized.startsWith('claude-fable-')) return true;
   if (isBuiltInFamilyVariant(normalized, 'opus')) return true;
   return /claude-opus-(4-[7-9]|[5-9])/.test(normalized);
 }
@@ -200,6 +203,8 @@ export function getContextWindowSize(
   if (customLimit !== null) {
     return customLimit;
   }
+
+  if (normalizeModelId(model) === 'fable' || /claude-(?:fable-5|(?:opus|sonnet|haiku)-5-5)/.test(normalizeModelId(model))) return CONTEXT_WINDOW_1M;
 
   if (has1MContextSuffix(model)) {
     return CONTEXT_WINDOW_1M;
