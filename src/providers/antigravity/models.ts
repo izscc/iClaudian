@@ -6,7 +6,7 @@ export const ANTIGRAVITY_FALLBACK_MODELS = [
   { rawId: 'gemini-4-hydrogen-high', label: 'Gemini 4 Hydrogen (High)' },
   { rawId: 'gemini-4-neon-high', label: 'Gemini 4 Neon (High)' },
   { rawId: 'gemini-4-carbon-high', label: 'Gemini 4 Carbon (High)' },
-  { rawId: 'Orchestrator (Neon)', label: 'Orchestrator', description: 'Uses the Neon planner when no CLI catalog is available.' },
+  { rawId: 'gemini-pro-orchestrator-neon', label: 'Orchestrator', description: 'Uses the Neon planner when no CLI catalog is available.' },
   { rawId: 'claude-opus-5-5-high', label: 'Claude Opus 5.5 (High)' },
   { rawId: 'claude-sonnet-5-5-high', label: 'Claude Sonnet 5.5 (High)' },
 ] as const;

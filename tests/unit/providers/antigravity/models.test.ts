@@ -17,7 +17,7 @@ describe('Antigravity model aliases', () => {
       'Claude Opus 5.5',
       'Claude Sonnet 5.5',
     ]);
-    expect(antigravityChatUIConfig.getReasoningOptions('antigravity:Orchestrator (Neon)', {})).toEqual([]);
+    expect(antigravityChatUIConfig.getReasoningOptions('antigravity:gemini-pro-orchestrator-neon', {})).toEqual([]);
     expect(antigravityChatUIConfig.getReasoningOptions('antigravity:gemini-4-hydrogen', {}).map(option => option.value))
       .toEqual(['low', 'medium', 'high', 'xhigh']);
   });

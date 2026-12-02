@@ -66,18 +66,15 @@ gpt-4.1
 Antigravity CLI 1.1.5 及以上版本提供稳定的 `--model` 参数和 `models` 子命令；iClaudian 会把选择的模型 ID 直接传给 `agy -p`，不再修改全局的 `~/.gemini/antigravity-cli/settings.json`。当前预置模型 ID 为：
 
 ```text
-gemini-4-neon-high
-gemini-4-neon-xhigh
-gemini-4-carbon-high
-gemini-4-argon-medium
 gemini-4-hydrogen-high
-gemini-3.8-flash-medium
-gemini-3.8-flash-high
+gemini-4-neon-high
+gemini-4-carbon-high
+gemini-pro-orchestrator-neon
 claude-opus-5-5-high
 claude-sonnet-5-5-high
 ```
 
-旧配置中的 `gemini-3.7-flash` 系列会自动迁移到对应 effort 的 `gemini-3.8-flash`；未指定 effort 的 Flash 模型默认归一化为对应的 medium 版本。
+模型家族通过独立 Effort 控件选择等级；Orchestrator 由 CLI 管理。旧会话不会被自动切换到其他模型，已下架模型会提示重新选择。
 
 ### Freebuff 内置模型
 
@@ -292,3 +289,9 @@ gemini-3.8-flash
 - 原已选中的带后缀模型会保留其等级并迁移为家族选择。自定义、不认识的模型 ID 保持透传。
 - Codex 默认只显示 GPT-6.2 Sol/Astra、GPT-6.1 Sol/Terra；旧模型发现缓存不再覆盖新预设。明确填写的自定义模型和环境变量仍按用户配置保留。
 - 当前 Antigravity 1.5.16 无 Codex 式 Fast 服务档位：旧 `/fast` 已移除，不能用降低 Effort 或更改权限来冒充加速模式，所以暂不展示闪电按钮。
+
+### Antigravity 目录修正（2026-12-02）
+
+默认模型家族为 Gemini 4 Hydrogen、Neon、Carbon、Orchestrator、Claude Opus 5.5、Claude Sonnet 5.5。Argon 和 Gemini 3.8 Flash 不再作为默认选项；旧会话保留选择，并提示重新选模，不静默改成其他模型。显式配置的自定义可见模型仍优先。
+
+Orchestrator 离线预置使用本机 `agy models` 返回的 `gemini-pro-orchestrator-neon`，不把显示名称当作 CLI ID；其 planner/executor 由 CLI 管理，不显示独立 Effort 控件。
