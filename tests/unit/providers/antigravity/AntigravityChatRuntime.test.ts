@@ -129,6 +129,34 @@ describe('AntigravityChatRuntime model invocation', () => {
     expect(chunks[chunks.length - 1]).toEqual({ type: 'done' });
   });
 
+  it('keeps an old conversation selection until the user explicitly reselects', async () => {
+    const plugin = createMockPlugin();
+    plugin.settings.model = 'antigravity:gemini-4-argon-medium';
+    const runtime = new AntigravityChatRuntime(plugin);
+    runtime.syncConversationState({ sessionId: 'older-session' });
+    const turn = runtime.prepareTurn({ text: 'hello' } as any);
+
+    spawn.mockImplementationOnce(() => {
+      const child = createFakeChild();
+      setImmediate(() => child.emit('close', 1, null));
+      return child;
+    });
+    const errors: string[] = [];
+    for await (const chunk of runtime.query(turn)) {
+      if (chunk.type === 'error') errors.push(chunk.content);
+    }
+    expect(spawn.mock.calls[0]?.[1]).toContain('gemini-4-argon-medium');
+    expect(errors.join(' ')).toContain('exited without a successful structured response');
+    expect(plugin.settings.model).toBe('antigravity:gemini-4-argon-medium');
+    expect(runtime.getSessionId()).toBe('older-session');
+
+    const next: string[] = [];
+    for await (const chunk of runtime.query(turn, [], { model: 'antigravity:gemini-4-hydrogen' })) next.push(chunk.type);
+    expect(next).toContain('done');
+    expect(spawn.mock.calls[1]?.[1]).toContain('gemini-4-hydrogen-high');
+    expect(runtime.getSessionId()).toBe('older-session');
+  });
+
   it('streams tool progress and task updates instead of returning raw NDJSON', async () => {
     spawn.mockImplementation(() => {
       const child = createFakeChild();

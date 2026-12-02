@@ -228,6 +228,9 @@ export interface ProviderChatUIConfig {
   /** Model options for the selector dropdown. Provider extracts what it needs from the settings bag. */
   getModelOptions(settings: Record<string, unknown>): ProviderUIOption[];
 
+  /** Optional display for a saved model that is no longer in the selector. */
+  getUnlistedModelDisplay?(model: string): Pick<ProviderUIOption, 'label' | 'description'> | undefined;
+
   /** Whether this provider owns the given model id. */
   ownsModel(model: string, settings: Record<string, unknown>): boolean;
 

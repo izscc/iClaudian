@@ -241,7 +241,8 @@ export class ProviderSettingsCoordinator {
       : (modelOptions[0]?.value ?? currentModel);
     const savedModelValue = normalizeProviderModel(uiConfig, settings, savedModel?.[providerId]);
     const isSavedModelValid = savedModelValue !== undefined
-      && modelOptions.some(option => option.value === savedModelValue);
+      && (modelOptions.some(option => option.value === savedModelValue)
+        || uiConfig.getUnlistedModelDisplay?.(savedModelValue) !== undefined);
     const model = (isSavedModelValid ? savedModelValue : undefined) ?? fallbackModel;
     const canReuseCurrentProjection = canReuseCurrentModel && model === currentModel;
 

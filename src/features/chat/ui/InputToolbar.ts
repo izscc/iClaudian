@@ -112,7 +112,8 @@ export class ModelSelector {
     const models = this.getAvailableModels();
     const modelInfo = models.find(m => m.value === currentModel);
 
-    const displayModel = modelInfo || models[0];
+    const savedDisplay = modelInfo ? undefined : this.callbacks.getUIConfig().getUnlistedModelDisplay?.(currentModel);
+    const displayModel = modelInfo || (savedDisplay ? undefined : models[0]);
 
     this.buttonEl.empty();
 
@@ -126,7 +127,8 @@ export class ModelSelector {
     }
 
     const labelEl = this.buttonEl.createSpan({ cls: 'claudian-model-label' });
-    labelEl.setText(displayModel?.label || 'Unknown');
+    labelEl.setText(savedDisplay?.label || displayModel?.label || 'Unknown');
+    if (savedDisplay?.description) labelEl.title = savedDisplay.description;
   }
 
   renderOptions() {

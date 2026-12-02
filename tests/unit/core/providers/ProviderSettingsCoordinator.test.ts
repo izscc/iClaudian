@@ -324,6 +324,20 @@ describe('ProviderSettingsCoordinator', () => {
   });
 
   describe('projectProviderState', () => {
+    it('keeps an unlisted Antigravity model when projecting from another provider', () => {
+      const original = {
+        settingsProvider: 'claude',
+        model: 'sonnet',
+        providerConfigs: { antigravity: { enabled: true } },
+        savedProviderModel: { antigravity: 'antigravity:gemini-4-argon' },
+        savedProviderEffort: { antigravity: 'medium' },
+      };
+      const snapshot = ProviderSettingsCoordinator.getProviderSettingsSnapshot(original, 'antigravity');
+      expect(snapshot.model).toBe('antigravity:gemini-4-argon');
+      expect(snapshot.savedProviderEffort.antigravity).toBe('medium');
+      expect(original.model).toBe('sonnet');
+    });
+
     it('seeds a provider projection from provider defaults when no saved values exist', () => {
       const settings: Record<string, unknown> = {
         settingsProvider: 'claude',

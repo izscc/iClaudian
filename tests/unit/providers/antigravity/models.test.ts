@@ -1,7 +1,6 @@
 import { createAntigravityWorkspaceServices } from '@/providers/antigravity/app/AntigravityWorkspaceServices';
 import { antigravitySettingsReconciler } from '@/providers/antigravity/env/AntigravitySettingsReconciler';
 import {
-  ANTIGRAVITY_FALLBACK_MODELS,
   decodeAntigravityModelId,
   encodeAntigravityModelId,
 } from '@/providers/antigravity/models';
@@ -9,28 +8,56 @@ import { getAntigravityProviderSettings, normalizeAntigravityVisibleModels, upda
 import { antigravityChatUIConfig } from '@/providers/antigravity/ui/AntigravityChatUIConfig';
 
 describe('Antigravity model aliases', () => {
-  it('uses Gemini 3.8 Flash Medium as the built-in fast default', () => {
-    expect(ANTIGRAVITY_FALLBACK_MODELS[0].rawId).toBe('gemini-3.8-flash-medium');
-    expect(antigravityChatUIConfig.getModelOptions({})[0].label).toBe('Gemini 3.8 Flash (Medium)');
-    expect(antigravityChatUIConfig.getModelOptions({}).map(option => option.value)).toEqual([
-      'antigravity:gemini-3.8-flash-medium',
-      'antigravity:gemini-3.8-flash-high',
-      'antigravity:gemini-3.1-pro-high',
-      'antigravity:claude-opus-4-6-thinking',
+  it('offers the current CLI families offline, with Hydrogen first', () => {
+    expect(antigravityChatUIConfig.getModelOptions({}).map(option => option.label)).toEqual([
+      'Gemini 4 Hydrogen',
+      'Gemini 4 Neon',
+      'Gemini 4 Carbon',
+      'Orchestrator',
+      'Claude Opus 5.5',
+      'Claude Sonnet 5.5',
+    ]);
+    expect(antigravityChatUIConfig.getReasoningOptions('antigravity:Orchestrator (Neon)', {})).toEqual([]);
+    expect(antigravityChatUIConfig.getReasoningOptions('antigravity:gemini-4-hydrogen', {}).map(option => option.value))
+      .toEqual(['low', 'medium', 'high', 'xhigh']);
+  });
+
+  const legacy = ['gemini-4-argon-medium', 'gemini-3.8-flash-high', 'gemini-3.7-flash-medium',
+    'gemini-3.6-flash-medium', 'gemini-3.1-pro-high', 'claude-opus-4-6-thinking', 'gpt-oss-120b-medium'];
+  function modelSettings(rawIds: string[], visibleModels?: string[]) {
+    return { providerConfigs: { antigravity: {
+      discoveredModels: rawIds.map(rawId => ({ rawId, label: rawId })),
+      visibleModels,
+    } } };
+  }
+
+  it('does not reintroduce unavailable defaults when the CLI catalog has current entries', () => {
+    const settings = modelSettings([...legacy, 'gemini-4-hydrogen-medium',
+      'gemini-4-hydrogen-xhigh', 'account-model', 'gemini-pro-orchestrator']);
+    expect(antigravityChatUIConfig.getModelOptions(settings).map(option => option.value)).toEqual([
+      'antigravity:gemini-4-hydrogen',
+      'antigravity:account-model',
+      'antigravity:gemini-pro-orchestrator',
     ]);
   });
 
-  it('keeps the Gemini 3.8 fallback ahead of a stale discovered catalog', () => {
-    const options = antigravityChatUIConfig.getModelOptions({
-      providerConfigs: {
-        antigravity: {
-          discoveredModels: [{ label: 'Gemini 3.5 Flash (Medium)', rawId: 'Gemini 3.5 Flash (Medium)' }],
-        },
-      },
-    });
+  it('falls back when the cached catalog contains only legacy models', () => {
+    expect(antigravityChatUIConfig.getModelOptions(modelSettings(legacy))).toEqual(antigravityChatUIConfig.getModelOptions({}));
+  });
 
-    expect(options[0]?.value).toBe('antigravity:gemini-3.8-flash-medium');
-    expect(options.some(option => option.value === 'antigravity:gemini-3.5-flash-medium')).toBe(false);
+  it('preserves an explicit list, including older models still available to the account', () => {
+    const settings = modelSettings(['gemini-4-hydrogen-high'], ['gemini-4-argon-medium', 'account-model']);
+    expect(antigravityChatUIConfig.getModelOptions(settings).map(option => option.value)).toEqual([
+      'antigravity:gemini-4-argon',
+      'antigravity:account-model',
+    ]);
+  });
+
+  it('shows the old model and a reselection hint without editing saved settings', () => {
+    const settings = { model: 'antigravity:gemini-4-argon-medium' };
+    expect(antigravityChatUIConfig.getUnlistedModelDisplay?.(settings.model)?.label).toContain('Choose model');
+    expect(antigravityChatUIConfig.getModelOptions(settings).some(option => option.value.includes('argon'))).toBe(false);
+    expect(settings.model).toBe('antigravity:gemini-4-argon-medium');
   });
 
   it('normalizes legacy saved selections without changing the chosen model', () => {
@@ -71,7 +98,7 @@ describe('Antigravity model aliases', () => {
 
   it('normalizes legacy display labels to the canonical CLI model IDs', () => {
     expect(encodeAntigravityModelId('Gemini 3.8 Flash (Medium)')).toBe('antigravity:gemini-3.8-flash-medium');
-    expect(encodeAntigravityModelId('Gemini 3.7 Flash (Medium)')).toBe('antigravity:gemini-3.8-flash-medium');
+    expect(encodeAntigravityModelId('Gemini 3.7 Flash (Medium)')).toBe('antigravity:gemini-3.7-flash-medium');
     expect(decodeAntigravityModelId('antigravity:Gemini 3.5 Flash (Low)')).toBe('gemini-3.5-flash-low');
     expect(normalizeAntigravityVisibleModels(['Gemini 3.5 Flash (High)'])).toEqual(['gemini-3.5-flash-high']);
   });

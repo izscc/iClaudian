@@ -119,11 +119,11 @@ MiniMax M2.7      -> minimax/minimax-m2.7
 
 ### 从 GitHub Release 安装（推荐）
 
-1. 从 [latest release](https://github.com/YishenTu/claudian/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`。
+1. 从 [latest release](https://github.com/izscc/iClaudian/releases/latest) 下载 `main.js`、`manifest.json`、`styles.css`。
 2. 在你的 Vault 中创建插件目录：
 
    ```text
-   /path/to/vault/.obsidian/plugins/claudian/
+   /path/to/vault/.obsidian/plugins/iclaudian/
    ```
 
 3. 把下载的三个文件复制到该目录。
@@ -140,8 +140,8 @@ MiniMax M2.7      -> minimax/minimax-m2.7
 
 ```bash
 cd /path/to/vault/.obsidian/plugins
-git clone https://github.com/YishenTu/claudian.git
-cd claudian
+git clone https://github.com/izscc/iClaudian.git iclaudian
+cd iclaudian
 npm install
 npm run build
 ```
@@ -269,6 +269,12 @@ gemini-3.8-flash
 - [OpenAI](https://openai.com) 与 Codex
 - [OpenCode](https://opencode.ai/)
 - [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/copilot-cli)
+
+### Antigravity 模型选择
+
+切换前可在已登录的 `agy` 中用 `/model` 核对账号可用的模型。iClaudian 优先使用显式的可见模型列表，其次使用 CLI 发现的当前选项；没有可用目录时使用内置选项。内置选项不代表账号权限。Orchestrator 使用 CLI 模型标识，离线选项采用 Neon 规划器，不使用 iClaudian 的独立 Effort 控件。
+
+旧会话保留原有模型。若原模型不再可用，请在该会话的模型选择器中重新选择（例如 Gemini 4 Hydrogen）。若账号仍支持旧款或专属模型，可用 `agy models` 查到 ID 后，加入 Antigravity 设置的自定义可见列表。
 
 ### 模型目录同步（2026-11-24）
 

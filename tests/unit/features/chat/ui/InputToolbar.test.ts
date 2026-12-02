@@ -391,6 +391,21 @@ describe('ModelSelector', () => {
     expect(label?.textContent).toBe('Haiku');
   });
 
+  it('shows a provider-supplied hint for an unlisted saved model', () => {
+    const config = callbacks.getUIConfig();
+    callbacks.getUIConfig.mockReturnValue({
+      ...config,
+      getUnlistedModelDisplay: () => ({ label: 'Old model · Choose model', description: 'Choose an available model.' }),
+    });
+    callbacks.getSettings.mockReturnValue({ ...callbacks.getSettings(), model: 'old-model' });
+
+    selector.updateDisplay();
+    const label = parentEl.querySelector('.claudian-model-label');
+    expect(label?.textContent).toBe('Old model · Choose model');
+    expect(label?.title).toBe('Choose an available model.');
+    expect(callbacks.onModelChange).not.toHaveBeenCalled();
+  });
+
   it('should render model options in reverse order', () => {
     const dropdown = parentEl.querySelector('.claudian-model-dropdown');
     expect(dropdown).not.toBeNull();

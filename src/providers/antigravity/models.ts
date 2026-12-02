@@ -1,20 +1,14 @@
 export const ANTIGRAVITY_SYNTHETIC_MODEL_ID = 'antigravity';
 export const ANTIGRAVITY_MODEL_PREFIX = 'antigravity:';
 
-/**
- * Fallback models for Antigravity provider.
- * These match the list seen in the agy CLI model switcher.
- */
+/** Offline choices. The CLI catalog takes precedence when available. */
 export const ANTIGRAVITY_FALLBACK_MODELS = [
-  { rawId: 'gemini-4-neon-high', label: 'Gemini 4 Neon (High)', description: 'Antigravity Gemini 4 Neon (High)' },
-  { rawId: 'gemini-4-neon-xhigh', label: 'Gemini 4 Neon (XHigh)', description: 'Antigravity Gemini 4 Neon (XHigh)' },
-  { rawId: 'gemini-4-carbon-high', label: 'Gemini 4 Carbon (High)', description: 'Antigravity Gemini 4 Carbon (High)' },
-  { rawId: 'gemini-4-argon-medium', label: 'Gemini 4 Argon (Medium)', description: 'Antigravity Gemini 4 Argon (Medium)' },
-  { rawId: 'gemini-4-hydrogen-high', label: 'Gemini 4 Hydrogen (High)', description: 'Antigravity Gemini 4 Hydrogen (High)' },
-  { rawId: 'gemini-3.8-flash-medium', label: 'Gemini 3.8 Flash (Medium)', description: 'Antigravity Gemini 3.8 Flash (Medium)' },
-  { rawId: 'gemini-3.8-flash-high', label: 'Gemini 3.8 Flash (High)', description: 'Antigravity Gemini 3.8 Flash (High)' },
-  { rawId: 'claude-opus-5-5-high', label: 'Claude Opus 5.5 (High)', description: 'Antigravity Claude Opus 5.5 (High)' },
-  { rawId: 'claude-sonnet-5-5-high', label: 'Claude Sonnet 5.5 (High)', description: 'Antigravity Claude Sonnet 5.5 (High)' },
+  { rawId: 'gemini-4-hydrogen-high', label: 'Gemini 4 Hydrogen (High)' },
+  { rawId: 'gemini-4-neon-high', label: 'Gemini 4 Neon (High)' },
+  { rawId: 'gemini-4-carbon-high', label: 'Gemini 4 Carbon (High)' },
+  { rawId: 'Orchestrator (Neon)', label: 'Orchestrator', description: 'Uses the Neon planner when no CLI catalog is available.' },
+  { rawId: 'claude-opus-5-5-high', label: 'Claude Opus 5.5 (High)' },
+  { rawId: 'claude-sonnet-5-5-high', label: 'Claude Sonnet 5.5 (High)' },
 ] as const;
 
 const ANTIGRAVITY_MODEL_ALIASES = new Map<string, string>([
@@ -22,13 +16,13 @@ const ANTIGRAVITY_MODEL_ALIASES = new Map<string, string>([
   ['gemini 3.8 flash (high)', 'gemini-3.8-flash-high'],
   ['gemini 3.8 flash (low)', 'gemini-3.8-flash-low'],
   ['gemini-3.8-flash', 'gemini-3.8-flash-medium'],
-  ['gemini 3.7 flash (medium)', 'gemini-3.8-flash-medium'],
-  ['gemini 3.7 flash (high)', 'gemini-3.8-flash-high'],
-  ['gemini 3.7 flash (low)', 'gemini-3.8-flash-low'],
-  ['gemini-3.7-flash-medium', 'gemini-3.8-flash-medium'],
-  ['gemini-3.7-flash-high', 'gemini-3.8-flash-high'],
-  ['gemini-3.7-flash-low', 'gemini-3.8-flash-low'],
-  ['gemini-3.7-flash', 'gemini-3.8-flash-medium'],
+  ['gemini 3.7 flash (medium)', 'gemini-3.7-flash-medium'],
+  ['gemini 3.7 flash (high)', 'gemini-3.7-flash-high'],
+  ['gemini 3.7 flash (low)', 'gemini-3.7-flash-low'],
+  ['gemini-3.7-flash-medium', 'gemini-3.7-flash-medium'],
+  ['gemini-3.7-flash-high', 'gemini-3.7-flash-high'],
+  ['gemini-3.7-flash-low', 'gemini-3.7-flash-low'],
+  ['gemini-3.7-flash', 'gemini-3.7-flash-medium'],
   ['gemini 3.6 flash (medium)', 'gemini-3.6-flash-medium'],
   ['gemini 3.6 flash (high)', 'gemini-3.6-flash-high'],
   ['gemini 3.6 flash (low)', 'gemini-3.6-flash-low'],
@@ -72,6 +66,12 @@ export function isAntigravityModelSelectionId(model: string): boolean {
 /** Model family and supported effort variants, matching the CLI catalog. */
 export function getAntigravityModelFamily(rawId: string): string {
   return normalizeAntigravityRawModelId(rawId).replace(/-(?:low|medium|high|xhigh|max)$/, '');
+}
+
+// Old automatic choices may still be present in saved discovery caches.
+export function isLegacyAntigravityModel(rawId: string): boolean {
+  const family = getAntigravityModelFamily(rawId).toLowerCase();
+  return /^(?:gemini-4-argon|gemini-3\.[5-8]-flash|gemini-3\.1-pro|claude-(?:opus|sonnet)-4[.-]6(?:-thinking)?|gpt-oss-120b)$/.test(family);
 }
 
 export function getAntigravityEfforts(rawId: string): string[] {

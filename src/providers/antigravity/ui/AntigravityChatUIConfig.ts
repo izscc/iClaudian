@@ -4,7 +4,17 @@ import type {
   ProviderPermissionModeToggleConfig,
   ProviderUIOption,
 } from '../../../core/providers/types';
-import { ANTIGRAVITY_FALLBACK_MODELS, ANTIGRAVITY_MODEL_PREFIX, ANTIGRAVITY_SYNTHETIC_MODEL_ID, decodeAntigravityModelId, encodeAntigravityModelId, getAntigravityEfforts,getAntigravityModelFamily, isAntigravityModelSelectionId } from '../models';
+import {
+  ANTIGRAVITY_FALLBACK_MODELS,
+  ANTIGRAVITY_MODEL_PREFIX,
+  ANTIGRAVITY_SYNTHETIC_MODEL_ID,
+  decodeAntigravityModelId,
+  encodeAntigravityModelId,
+  getAntigravityEfforts,
+  getAntigravityModelFamily,
+  isAntigravityModelSelectionId,
+  isLegacyAntigravityModel,
+} from '../models';
 import { antigravityApprovalModeToPermissionMode, permissionModeToAntigravityApprovalMode } from '../modes';
 import { getAntigravityProviderSettings, updateAntigravityProviderSettings } from '../settings';
 
@@ -23,55 +33,36 @@ const ANTIGRAVITY_PERMISSION_MODE_TOGGLE: ProviderPermissionModeToggleConfig = {
   planLabel: 'Plan',
 };
 
-const FALLBACK_MODELS: ProviderUIOption[] = [
-  ...ANTIGRAVITY_FALLBACK_MODELS.map(model => ({
-    value: encodeAntigravityModelId(model.rawId),
-    label: model.label,
-    ...(model.description ? { description: model.description } : {}),
-  })),
-];
-const HIDDEN_DEFAULT_MODEL_VALUES = new Set([
-  'gemini-3.8-flash-low',
-  'gemini-3.6-flash-medium',
-  'gemini-3.6-flash-high',
-  'gemini-3.6-flash-low',
-  'gemini-3.5-flash-medium',
-  'gemini-3.5-flash-high',
-  'gemini-3.5-flash-low',
-  'gemini-3.1-pro-low',
-  'claude-sonnet-4-6',
-  'gpt-oss-120b-medium',
-].map(encodeAntigravityModelId));
-
 export const antigravityChatUIConfig: ProviderChatUIConfig = {
   getModelOptions(settings): ProviderUIOption[] {
-    const antigravitySettings = getAntigravityProviderSettings(settings);
-    const discovered = new Map(antigravitySettings.discoveredModels.map((model) => [model.rawId, model]));
-    const visible = antigravitySettings.visibleModels.length > 0
-      ? antigravitySettings.visibleModels
-      : antigravitySettings.discoveredModels.map((model) => model.rawId);
-    const options = visible.flatMap((rawId): ProviderUIOption[] => {
-      const model = discovered.get(rawId);
-      return [{
-        value: encodeAntigravityModelId(rawId),
-        label: model?.label ?? rawId,
-        ...(model?.description ? { description: model.description } : {}),
-      }];
-    });
-    const candidates = antigravitySettings.visibleModels.length > 0
-      ? options : [...FALLBACK_MODELS, ...options.filter(model => !HIDDEN_DEFAULT_MODEL_VALUES.has(model.value))];
+    const { discoveredModels, visibleModels } = getAntigravityProviderSettings(settings);
+    const discovered = new Map(discoveredModels.map(model => [model.rawId, model]));
+    const currentCatalog = discoveredModels.filter(model => !isLegacyAntigravityModel(model.rawId));
+    const candidates = visibleModels.length > 0
+      ? visibleModels.map(rawId => discovered.get(rawId) ?? { rawId, label: rawId })
+      : currentCatalog.length > 0 ? currentCatalog : ANTIGRAVITY_FALLBACK_MODELS;
+
     const families = new Map<string, ProviderUIOption>();
-    for (const option of candidates) {
-      const raw = decodeAntigravityModelId(option.value) ?? '';
-      const family = getAntigravityEfforts(raw).length ? getAntigravityModelFamily(raw) : raw;
+    for (const model of candidates) {
+      const { rawId, label } = model;
+      const family = getAntigravityEfforts(rawId).length ? getAntigravityModelFamily(rawId) : rawId;
       const value = encodeAntigravityModelId(family);
       if (!families.has(value)) families.set(value, {
-        ...option,
         value,
-        label: option.label.replace(/\s*\((?:Low|Medium|High|XHigh|Max)\)$/i, ''),
+        label: label.replace(/\s*\((?:Low|Medium|High|XHigh|Max)\)$/i, ''),
+        ...('description' in model && model.description ? { description: model.description } : {}),
       });
     }
     return [...families.values()];
+  },
+
+  getUnlistedModelDisplay(model) {
+    const rawId = decodeAntigravityModelId(model);
+    if (!rawId || !isLegacyAntigravityModel(rawId)) return undefined;
+    return {
+      label: `${rawId} · Choose model`,
+      description: 'Your saved model is not in the current picker. Choose an available model or check agy /model.',
+    };
   },
 
   ownsModel(model: string): boolean { return isAntigravityModelSelectionId(model); },
